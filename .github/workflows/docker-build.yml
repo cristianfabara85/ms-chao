@@ -22,3 +22,43 @@ jobs:
         run: docker build -t cristianfabara/ms-chao:${{ github.run_id }} .
       - name: Push Docker image
         run: docker push cristianfabara/ms-chao:${{ github.run_id }}
+
+ # ==========================================
+  # JOB 2: DEPLOY OPENSHIFT
+  # ==========================================
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenShift CLI
+        run: |
+          curl -fsSL https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz -o oc.tar.gz
+          tar -xzf oc.tar.gz oc
+          sudo mv oc /usr/local/bin/oc
+
+      - name: Login OpenShift
+        env:
+          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+        run: |
+          oc login "$OPENSHIFT_SERVER" \
+            --token="$OPENSHIFT_TOKEN"
+
+      - name: Deploy YAML files
+        env:
+          IMAGE_TAG: ${{ github.run_id }}
+        run: |
+          sed "s/__IMAGE_TAG__/${IMAGE_TAG}/g" k8s/deployments.yml | oc apply -f - -n cristianfabara-dev
+          oc apply -f k8s/service.yml -n cristianfabara-dev
+          oc apply -f k8s/hpa.yml -n cristianfabara-dev
+          oc apply -f k8s/configmap.yml -n cristianfabara-dev
+
+      - name: Verify Deployment
+        run: |
+          oc rollout status deployment/ms-chao \
+            -n cristianfabara-dev \
+            --timeout=180s
