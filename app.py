@@ -7,7 +7,7 @@ from urllib.request import urlopen
 
 
 HOST = "0.0.0.0"
-PORT = 8000
+PORT = 8001
 TIMEOUT_SECONDS = 3
 
 
