@@ -1,0 +1,24 @@
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Docker Login
+        run: docker login -u cristianfabara -p ${{ secrets.DOCKERHUB_PAT_CHAO }}
+      - name: Build Docker image
+        run: docker build -t cristianfabara/ms-chao:${{ github.run_id }} .
+      - name: Push Docker image
+        run: docker push cristianfabara/ms-chao:${{ github.run_id }}

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-chao
+  namespace: cristianfabara-dev
+  labels:
+    app.kubernetes.io/part-of: proyecto-final
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: ms-chao
+  template:
+    metadata:
+      labels:
+        app: ms-chao
+        app.kubernetes.io/part-of: proyecto-final
+    spec:
+      containers:
+        - name: ms-chao
+          image: cristianfabara/ms-chao:__IMAGE_TAG__
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8001
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          ports:
+            - containerPort: 8001
+          
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: ms-chao-config
