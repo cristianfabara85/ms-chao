@@ -30,7 +30,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == "/live":
+        if path == "/health/live":
             self.respond(200, "ok")
             return
 
