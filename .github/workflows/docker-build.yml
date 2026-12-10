@@ -52,7 +52,7 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.run_id }}
         run: |
-          sed "s/__IMAGE_TAG__/${IMAGE_TAG}/g" k8s/deployments.yml | oc apply -f - -n cristianfabara-dev
+          sed "s/__IMAGE_TAG__/${IMAGE_TAG}/g" k8s/deployment.yml | oc apply -f - -n cristianfabara-dev
           oc apply -f k8s/service.yml -n cristianfabara-dev
           oc apply -f k8s/hpa.yml -n cristianfabara-dev
           oc apply -f k8s/configmap.yml -n cristianfabara-dev
